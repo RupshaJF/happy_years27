@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Heart } from 'lucide-react';
 import { content } from '../data/siteContent';
 import Photo from './Photo';
+import { scrollToId } from '../hooks/useMotionFx';
 import { useNarration } from '../hooks/useNarration';
 
 const groups = content.letter.map((p) => p.match(/[^।.!?…]+[।.!?…]*\s*/g) ?? [p]);
@@ -17,6 +18,7 @@ export default function Envelope({ duck }: { duck: (on: boolean) => void }) {
   const voice = useNarration(lines, content.letterAudio, duck);
   const [stage, setStage] = useState(0); // 0 sealed, 1 seal, 2 flap, 3 rise, 4 unfold
   const reduced = useReducedMotion();
+  useEffect(() => { addEventListener('midnight', voice.stop); return () => removeEventListener('midnight', voice.stop); }, []);
   useEffect(() => {
     if (stage < 1 || stage > 3) return;
     const t = setTimeout(() => setStage(stage + 1), [0, 650, 900, 1300][stage]);
@@ -72,7 +74,7 @@ export default function Envelope({ duck }: { duck: (on: boolean) => void }) {
               ))}
             </div>
             <motion.div className="text-center mt-8" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 5.5 }}>
-              <button className="btn" onClick={() => document.getElementById('memories')?.scrollIntoView({ behavior: 'smooth' })}>আমাদের স্মৃতিগুলো দেখো</button>
+              <button className="btn" onClick={() => scrollToId('memories')}>আমাদের স্মৃতিগুলো দেখো</button>
             </motion.div>
           </motion.div>
         )}

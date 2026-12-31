@@ -1,5 +1,9 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { MotionConfig, motion, useScroll } from 'motion/react';
+import { useCallback, useEffect, useRef, useState,  } from 'react';
+import { MotionConfig } from 'motion/react';
+import Sky from './components/Sky';
+import ShootingStars from './components/ShootingStars';
+import Moon from './components/Moon';
+import { scrollToId, useActiveSection, useButtonFx, useChapters, useSmoothScroll } from './hooks/useMotionFx';
 import { ChevronLeft, ChevronRight, Gift, Heart, Music, Pause, Smile, Sparkles, Sun, X } from 'lucide-react';
 import { content } from './data/siteContent';
 import Envelope from './components/Envelope';
@@ -9,14 +13,11 @@ import { Petals, useTapHearts } from './components/Effects';
 import Intro from './components/Intro';
 import Preloader from './components/Preloader';
 import Gate, { Particles } from './sections/Gate';
+import Countdown from './sections/Countdown';
+import Midnight from './sections/Midnight';
+import { useMidnight } from './hooks/useMidnight';
 
-const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-const up = { hide: { opacity: 0, y: 34 }, show: { opacity: 1, y: 0, transition: { duration: 1.1 } } };
 const test = new URLSearchParams(location.search).get('test') === 'midnight';
-const Reveal = ({ children, delay = 0 }: { children: ReactNode; delay?: number }) => (
-  <motion.div initial={{ opacity: 0, y: 32 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.8, delay }}>{children}</motion.div>
-);
-
 function useAudio(src: string) {
   const audio = useRef<HTMLAudioElement | null>(null);
   const [state, setState] = useState<'off' | 'on' | 'missing'>('off');
@@ -39,20 +40,25 @@ function useAudio(src: string) {
     if (on && !a.paused && a.volume > 0.5) { resume.current = true; a.pause(); } // iPhone ভলিউম কমাতে দেয় না
     if (!on && resume.current) { resume.current = false; a.play().catch(() => {}); }
   }, []);
-  return { state, play, toggle, duck };
+  const loud = useCallback(() => {
+    const a = audio.current;
+    if (!a) return;
+    resume.current = false; a.volume = 1; a.play().catch(() => {});
+  }, []);
+  return { state, play, toggle, duck, loud };
 }
 
 function Hero() {
   return (
-    <header className="screen hero">
+    <header id="home" className="screen hero">
       <Particles />
-      <motion.div className="relative" initial="hide" animate="show" transition={{ staggerChildren: 0.6 }}>
-        <motion.div variants={up} className="moon" />
-        <motion.div variants={up}><svg className="written" viewBox="0 0 640 190" role="img" aria-label={content.herName}><text x="320" y="130" textAnchor="middle">{content.herName}</text></svg></motion.div>
-        <motion.h1 variants={up}>{content.heading}</motion.h1>
-        {content.heroLines.map((l) => <motion.p key={l} variants={up} className="script">{l}</motion.p>)}
-        <motion.button variants={up} className="btn mt-8" onClick={() => go('letter')}>Discover Your Surprise</motion.button>
-      </motion.div>
+      <div className="relative">
+        <div className="moon" />
+        <div><svg className="written" viewBox="0 0 640 190" role="img" aria-label={content.herName}><text x="320" y="130" textAnchor="middle">{content.herName}</text></svg></div>
+        <h1>{content.heading}</h1>
+        {content.heroLines.map((l) => <p key={l} className="script">{l}</p>)}
+        <div className="cta mt-8"><button className="btn" onClick={() => scrollToId('letter')}>Discover Your Surprise</button></div>
+      </div>
     </header>
   );
 }
@@ -68,11 +74,11 @@ function Memories() {
       <h2>Our Beautiful Little Memories</h2>
       <div className="gallery">
         {content.photos.map((p, i) => (
-          <Reveal key={p.src} delay={(i % 3) * 0.15}>
+          <div key={p.src}>
             <button className="polaroid" onClick={() => { setIndex(i); box.current?.showModal(); }}>
               <span className="frame"><Photo {...p} /></span><span className="script">{p.caption}</span>
             </button>
-          </Reveal>
+          </div>
         ))}
       </div>
       <dialog ref={box} aria-label="ছবি"
@@ -92,31 +98,15 @@ function Memories() {
   );
 }
 
-function Countdown() {
-  const [now, setNow] = useState(Date.now);
-  const [target] = useState(() => (test ? Date.now() + 15000 : Date.parse(content.countdownTarget)));
-  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
-  const s = Math.max(0, Math.ceil((target - now) / 1000));
-  const units = [['Days', Math.floor(s / 86400)], ['Hours', Math.floor(s / 3600) % 24], ['Minutes', Math.floor(s / 60) % 60], ['Seconds', s % 60]] as const;
-  return (
-    <section id="countdown" className="block text-center">
-      {s === 0 ? <h2>A new chapter has begun. Happy New Year 2027, {content.herName}!</h2> : <>
-        <h2>Until our new year begins</h2>
-        <div className="clock">{units.map(([label, v]) => <div key={label}><b>{String(v).padStart(2, '0')}</b>{label}</div>)}</div>
-      </>}
-    </section>
-  );
-}
-
 const icons = [Smile, Heart, Sun, Sparkles, Gift];
 function Reasons() {
   return (
-    <section className="block">
+    <section id="reasons" className="block">
       <h2>Little Things That Make You Special</h2>
       <div className="reasons">
         {content.reasons.map(([title, text], i) => {
           const Icon = icons[i % icons.length];
-          return <Reveal key={title} delay={i * 0.12}><div className="reason"><Icon className="gold shrink-0" /><div><h3>{title}</h3><p>{text}</p></div></div></Reveal>;
+          return <div key={title}><div className="reason"><Icon className="gold shrink-0" /><div><h3>{title}</h3><p>{text}</p></div></div></div>;
         })}
       </div>
     </section>
@@ -131,32 +121,74 @@ export default function App() {
   const [flood, setFlood] = useState(false);
   useTapHearts();
   const music = useAudio('audio/background.mp3');
-  const { scrollYProgress } = useScroll();
+  const active = loaded && !intro && unlocked && !flood; // Gate পার হওয়ার আগে কিছু আসবে না
+  const night = useMidnight(active, test);
+  const [seen, setSeen] = useState(() => { if (test) return false; try { return sessionStorage.getItem('celebrated') === '1'; } catch { return false; } });
+  const [replay, setReplay] = useState(0);
+  const party = active && (night.state === 'last10' || (night.state === 'after' && !seen) || replay > 0);
+  useEffect(() => {
+    if (!party) return;
+    if (night.state === 'last10') music.duck(true); else music.loud();
+  }, [party, night.state, replay]);
+  const shown = loaded && !intro && unlocked;
+  const site = useRef<HTMLDivElement>(null);
+  const [hasSky, setSky] = useState(false);
+  const [moonPhase, setMoonPhase] = useState(0.08);
+  useEffect(() => { // চাঁদের কলা = কতটা স্ক্রল হলো
+    if (!shown) return;
+    const update = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      setMoonPhase(Math.round((0.08 + 0.87 * (max > 0 ? Math.min(1, scrollY / max) : 0)) * 50) / 50);
+    };
+    update();
+    addEventListener('scroll', update, { passive: true });
+    return () => removeEventListener('scroll', update);
+  }, [shown]);
+  useSmoothScroll(shown);
+  useChapters(site, shown);
+  useButtonFx();
+  const section = useActiveSection(shown);
+  const endParty = () => {
+    setSeen(true); setReplay(0); music.duck(false);
+    if (!test) try { sessionStorage.setItem('celebrated', '1'); } catch { /* storage বন্ধ */ }
+  };
+  const replayNow = () => setReplay((r) => r + 1);
+  const openSecret = () => {
+    endParty();
+    setTimeout(() => {
+      const d = document.getElementById('secret') as HTMLDetailsElement | null;
+      if (d) { d.open = true; scrollToId('secret'); }
+    }, 80);
+  };
   const unlock = () => { try { sessionStorage.setItem('unlocked', '1'); } catch { /* storage বন্ধ থাকলেও চলবে */ } music.play(); setFlood(true);
     setTimeout(() => { setUnlocked(true); scrollTo(0, 0); }, 800);
     setTimeout(() => setFlood(false), 1700);
   };
   return (
     <MotionConfig reducedMotion="user">
-      {!loaded ? <Preloader onDone={() => setLoaded(true)} /> : intro ? <Intro onDone={() => setIntro(false)} /> : !unlocked ? <Gate onOpen={unlock} /> : <div key={run}>
+      {!loaded ? <Preloader onDone={() => setLoaded(true)} /> : intro ? <Intro onDone={() => setIntro(false)} /> : !unlocked ? <Gate onOpen={unlock} /> : <div key={run} ref={site} className={hasSky ? 'has-sky' : ''}>
         <Petals />
-        <motion.div className="progress" style={{ scaleX: scrollYProgress }} />
-        <nav>{[['letter', 'চিঠি'], ['memories', 'স্মৃতি'], ['countdown', 'সময়'], ['finale', 'শেষ চমক']].map(([id, label]) => <button key={id} onClick={() => go(id)}>{label}</button>)}</nav>
-        <Hero /><Envelope duck={music.duck} /><Memories /><Countdown /><Reasons />
+        <Sky section={section} paused={party} onReady={setSky} />
+        <ShootingStars calm={party || section === 'letter'} />
+        <div className="companion"><Moon phase={night.state === 'after' ? 1 : moonPhase} size={34} /></div>
+        <nav>{[['letter', 'চিঠি'], ['memories', 'স্মৃতি'], ['countdown', 'সময়'], ['finale', 'শেষ চমক']].map(([id, label]) => <button key={id} className={section === id ? 'on' : ''} aria-current={section === id || undefined} onClick={() => scrollToId(id)}>{label}</button>)}</nav>
+        <Hero /><Envelope duck={music.duck} /><Memories /><Countdown {...night} onReplay={replayNow} /><Reasons />
         <section id="finale" className="screen finale">
           <Fireworks />
+          <i className="curtain l" aria-hidden /><i className="curtain r" aria-hidden />
           <div className="final-text">
-            <Reveal>
+            <div>
               <p className="signature gold-name">{content.herName}</p>
               <h2 className="huge">{content.heading}</h2>
               <p className="script">{content.finalWish}</p>
               <p>{content.finalNote}</p>
               <p className="hint">আকাশে ছোঁয়া দাও, একটা হৃদয় ফুটবে</p>
               <button className="btn" onClick={() => { scrollTo(0, 0); setRun(run + 1); setIntro(true); }}>Experience It Again</button>
-            </Reveal>
+            </div>
           </div>
         </section>
       </div>}
+      {party && <Midnight key={replay} left={night.left} onClose={endParty} onReplay={replayNow} onLetter={openSecret} />}
       {flood && <div className="flood" aria-hidden />}
       {unlocked && !intro && music.state === 'off' && <span className="music-hint">{content.musicHint}</span>}
       <button className={`music ${music.state}`} onClick={music.toggle} disabled={music.state === 'missing'} aria-pressed={music.state === 'on'}

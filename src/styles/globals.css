@@ -19,7 +19,6 @@ button{cursor:pointer}
 .error{color:#f2a7bd;min-height:1.7em}
 nav{position:fixed;z-index:20;top:0;left:50%;translate:-50%;display:flex;gap:.25rem;padding:calc(.4rem + env(safe-area-inset-top)) .8rem .4rem;background:#080a12d9;border-radius:0 0 18px 18px;font-size:.85rem;white-space:nowrap}
 nav button{padding:.4rem .7rem}
-.progress{position:fixed;z-index:30;inset:0 0 auto;height:3px;background:var(--gold);transform-origin:left}
 .block{max-width:1040px;margin:auto;padding:6rem 1.25rem}
 .letter-room{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:5rem 1rem;background:radial-gradient(circle,var(--plum),var(--navy) 70%)}
 .env{position:relative;width:min(86vw,440px);aspect-ratio:3/2;margin:140px auto 2rem;perspective:1200px;cursor:pointer}
@@ -120,3 +119,48 @@ dialog img{width:100%;max-height:68svh;margin:.5rem auto;object-fit:contain}
 .pre-moon{width:84px;height:84px;border-radius:50%;overflow:hidden;background:var(--plum);box-shadow:0 0 30px #d6b77955}
 .pre-moon i{display:block;width:100%;height:100%;border-radius:50%;background:#f6e3ae;transition:transform .5s cubic-bezier(.16,1,.3,1)}
 .boxes{display:flex;gap:.75rem}
+/* ধাপ ২: রাত ১২টা */
+.clock div{perspective:300px}
+.clock b{position:relative;margin:0 .2rem .4rem;padding:.35rem 0;border-radius:12px;background:linear-gradient(#2f2842 50%,#262033 50%);box-shadow:0 10px 24px #0007}
+.clock b::after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:#080a12aa}
+.clock b span{display:block;transform-origin:top;animation:flip .6s cubic-bezier(.16,1,.3,1)}
+.moon-svg{display:block;margin:0 auto 1.5rem;filter:drop-shadow(0 0 18px #d6b77999)}
+#secret{max-width:540px;margin:0 auto 1.5rem}
+#secret summary{display:inline-block;list-style:none;cursor:pointer}
+#secret summary::-webkit-details-marker{display:none}
+#secret div{display:grid;gap:1rem;margin-top:1rem;padding:1.6rem;border-radius:4px;text-align:left;line-height:1.9;background:var(--ivory);color:#3b2a2e}
+.midnight{width:100%;height:100%;max-width:100%;max-height:100%;margin:0;padding:0;border:0;overflow:hidden;color:var(--ivory);background:radial-gradient(ellipse at 50% 30%,var(--plum),var(--black) 70%)}
+.midnight canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sound{position:absolute;z-index:2;top:calc(1rem + env(safe-area-inset-top));right:1rem;color:var(--gold)}
+.count{position:absolute;inset:0;display:grid;place-items:center}
+.count b{grid-area:1/1;font:600 min(56vw,50vh)/1 'Cormorant Garamond',serif;color:var(--gold);text-shadow:0 0 50px #d6b779aa;animation:beat .9s cubic-bezier(.16,1,.3,1) both}
+.count i{grid-area:1/1;width:40vmin;height:40vmin;border-radius:50%;border:2px solid var(--gold);box-shadow:0 0 40px #d6b77988,inset 0 0 40px #d6b77955;animation:wave 1s ease-out both}
+.party-text{position:absolute;inset:52% 1rem auto;text-align:center}
+.bloom{margin:0;font-size:clamp(2.6rem,11vw,5.5rem);color:#fff8e2;text-shadow:0 0 18px #d6b779,0 0 50px #d6b779aa;animation:bloom 1.2s cubic-bezier(.16,1,.3,1) 3.6s both}
+.party-actions{position:absolute;left:1rem;right:1rem;bottom:calc(1.25rem + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:.6rem;animation:appear .6s 5s both}
+.textlink{min-height:44px;color:var(--rose);text-decoration:underline;text-underline-offset:4px}
+@keyframes flip{from{transform:rotateX(-90deg);opacity:0}}
+@keyframes beat{from{scale:1.5;opacity:0}30%{opacity:1}}
+@keyframes wave{from{scale:.4;opacity:.9}to{scale:2.6;opacity:0}}
+@keyframes bloom{from{scale:.85;opacity:0;filter:blur(10px)}}
+@keyframes appear{from{opacity:0;visibility:hidden}}
+/* ধাপ ৩ */
+.sky{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.has-sky .screen,.has-sky .letter-room,.has-sky .finale{background:transparent}
+.has-sky .particles{display:none}
+.companion{position:fixed;z-index:30;left:8px;top:calc(8px + env(safe-area-inset-top));pointer-events:none}
+.companion .moon-svg{margin:0}
+nav button{border-radius:99px;transition:background .3s,color .3s}
+nav button.on{background:var(--gold);color:var(--black)}
+.meteor{position:fixed;z-index:18;width:64px;height:64px;translate:-50% -50%;animation:meteor 3.6s linear forwards}
+.meteor i{position:absolute;left:50%;top:50%;width:90px;height:2px;transform-origin:left;rotate:-35deg;background:linear-gradient(90deg,#fff8e2,transparent)}
+.meteor i::before{content:'';position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#fff8e2;box-shadow:0 0 12px 4px #d6b779aa}
+.wish{position:fixed;z-index:50;left:1rem;right:1rem;top:18%;width:fit-content;max-width:calc(100% - 2rem);margin:0 auto;padding:.7rem 1.2rem;border:1px solid var(--gold);border-radius:18px;background:#080a12ee;text-align:center;pointer-events:none;animation:appear .6s both}
+.curtain{position:absolute;z-index:3;top:0;bottom:0;width:50.5%;pointer-events:none;background:repeating-linear-gradient(90deg,#171231,#0b1020 18px,#1d1838 36px)}
+.curtain.l{left:0;border-right:1px solid #d6b77966}
+.curtain.r{right:0;border-left:1px solid #d6b77966}
+.btn{overflow:hidden}
+.ripple{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:currentColor;opacity:.45;pointer-events:none;animation:ripple .6s ease-out forwards}
+@keyframes meteor{from{transform:translate(0,0);opacity:0}10%,80%{opacity:1}to{transform:translate(-60vw,42vw);opacity:0}}
+@keyframes ripple{to{scale:24;opacity:0}}
+@media(prefers-reduced-motion:reduce){.curtain{display:none}}
