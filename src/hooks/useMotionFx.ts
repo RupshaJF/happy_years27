@@ -44,7 +44,7 @@ export function useChapters(scope: RefObject<HTMLDivElement | null>, on: boolean
     gsap.from(all('.hero h1, .hero p').flatMap(words), { y: 26, opacity: 0, duration: 1.2, delay: 1.6, stagger: 0.07, ease: 'expo.out' });
     gsap.from('.hero .cta', { opacity: 0, duration: 1, delay: 3 });
     all('#memories h2, #reasons h2').forEach((h) => gsap.from(words(h), { y: 30, opacity: 0, stagger: 0.07, duration: 0.9, ease: 'expo.out', scrollTrigger: when(h) }));
-    all('.gallery > div').forEach((el, i) => gsap.from(el, { x: i % 2 ? 140 : -140, y: -90, rotation: i % 2 ? 22 : -22, scale: 1.25, opacity: 0, duration: 1, ease: 'back.out(1.3)', scrollTrigger: when(el, 'top 90%') })); // টেবিলে ছুড়ে রাখা
+    all('.gallery > div').forEach((el, i, list) => gsap.from(el, { delay: (list.length - 1 - i) * 0.12, x: i % 2 ? 140 : -140, y: -90, rotation: i % 2 ? 22 : -22, scale: 1.25, opacity: 0, duration: 1, ease: 'back.out(1.3)', scrollTrigger: when(el, 'top 90%') })); // টেবিলে ছুড়ে রাখা
     all('.reason').forEach((el) => { // তারা জ্বলে ওঠা
       gsap.timeline({ scrollTrigger: when(el) })
         .from(el.querySelector('svg'), { scale: 0, rotation: -120, opacity: 0, duration: 1.1, ease: 'back.out(2.5)' })

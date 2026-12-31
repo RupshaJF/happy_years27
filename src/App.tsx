@@ -4,16 +4,16 @@ import Sky from './components/Sky';
 import ShootingStars from './components/ShootingStars';
 import Moon from './components/Moon';
 import { scrollToId, useActiveSection, useButtonFx, useChapters, useSmoothScroll } from './hooks/useMotionFx';
-import { ChevronLeft, ChevronRight, Gift, Heart, Music, Pause, Smile, Sparkles, Sun, X } from 'lucide-react';
+import { Gift, Heart, Music, Pause, Smile, Sparkles, Sun } from 'lucide-react';
 import { content } from './data/siteContent';
 import Envelope from './components/Envelope';
 import Fireworks from './components/FireworksCanvas';
-import Photo from './components/Photo';
 import { Petals, useTapHearts } from './components/Effects';
 import Intro from './components/Intro';
 import Preloader from './components/Preloader';
 import Gate, { Particles } from './sections/Gate';
 import Countdown from './sections/Countdown';
+import Memories from './sections/Memories';
 import Midnight from './sections/Midnight';
 import { useMidnight } from './hooks/useMidnight';
 
@@ -30,7 +30,7 @@ function useAudio(src: string) {
     audio.current = a;
     return () => { a.onpause = a.onerror = null; a.pause(); };
   }, [src]);
-  const play = () => { audio.current?.play().catch(() => setState('off')); };
+  const play = () => { audio.current?.play().catch(() => setState((s) => (s === 'missing' ? s : 'off'))); };
   const toggle = () => { if (audio.current?.paused) play(); else audio.current?.pause(); };
   const resume = useRef(false);
   const duck = useCallback((on: boolean) => {
@@ -60,41 +60,6 @@ function Hero() {
         <div className="cta mt-8"><button className="btn" onClick={() => scrollToId('letter')}>Discover Your Surprise</button></div>
       </div>
     </header>
-  );
-}
-
-function Memories() {
-  const [index, setIndex] = useState(0);
-  const box = useRef<HTMLDialogElement>(null);
-  const touch = useRef(0);
-  const n = content.photos.length, current = content.photos[index];
-  const step = (d: number) => setIndex((i) => (i + d + n) % n);
-  return (
-    <section id="memories" className="block">
-      <h2>Our Beautiful Little Memories</h2>
-      <div className="gallery">
-        {content.photos.map((p, i) => (
-          <div key={p.src}>
-            <button className="polaroid" onClick={() => { setIndex(i); box.current?.showModal(); }}>
-              <span className="frame"><Photo {...p} /></span><span className="script">{p.caption}</span>
-            </button>
-          </div>
-        ))}
-      </div>
-      <dialog ref={box} aria-label="ছবি"
-        onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
-        onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
-        onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - touch.current; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); }}
-        onKeyDown={(e) => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); }}>
-        <button className="icon close" aria-label="বন্ধ করো" onClick={() => box.current?.close()}><X /></button>
-        <Photo key={current.src} {...current} />
-        <p className="script">{current.caption} {current.date}</p>
-        <div className="flex justify-center gap-6">
-          <button className="icon" aria-label="আগের ছবি" onClick={() => step(-1)}><ChevronLeft /></button>
-          <button className="icon" aria-label="পরের ছবি" onClick={() => step(1)}><ChevronRight /></button>
-        </div>
-      </dialog>
-    </section>
   );
 }
 
@@ -172,7 +137,7 @@ export default function App() {
         <ShootingStars calm={party || section === 'letter'} />
         <div className="companion"><Moon phase={night.state === 'after' ? 1 : moonPhase} size={34} /></div>
         <nav>{[['letter', 'চিঠি'], ['memories', 'স্মৃতি'], ['countdown', 'সময়'], ['finale', 'শেষ চমক']].map(([id, label]) => <button key={id} className={section === id ? 'on' : ''} aria-current={section === id || undefined} onClick={() => scrollToId(id)}>{label}</button>)}</nav>
-        <Hero /><Envelope duck={music.duck} /><Memories /><Countdown {...night} onReplay={replayNow} /><Reasons />
+        <Hero /><Envelope duck={music.duck} /><Memories onCinema={() => { dispatchEvent(new Event('cinema')); music.play(); }} /><Countdown {...night} onReplay={replayNow} /><Reasons />
         <section id="finale" className="screen finale">
           <Fireworks />
           <i className="curtain l" aria-hidden /><i className="curtain r" aria-hidden />

@@ -49,13 +49,9 @@ nav button{padding:.4rem .7rem}
 .float .bob{background:#fff9f2;padding:7px 7px 24px;border-radius:4px;box-shadow:0 14px 30px #0009;animation:bob 6s ease-in-out infinite}
 .float img,.frame img{width:100%;aspect-ratio:4/5;object-fit:cover}
 @media(max-width:1040px){.floaters{display:flex;justify-content:center;gap:.6rem;margin-top:1.5rem}.float{position:static;width:28%}.float:nth-child(n+4){display:none}}
-.gallery{display:grid;gap:2rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
-.polaroid{display:block;width:100%;padding:12px 12px 16px;background:var(--ivory);color:#3b2a2e;box-shadow:0 20px 45px #0008;rotate:-1.5deg;transition:.4s}
-.gallery>:nth-child(even) .polaroid{rotate:2deg;margin-top:1.5rem}
-.polaroid:hover{rotate:0deg;translate:0 -6px}
-.frame{display:block;overflow:hidden;margin-bottom:.6rem}
-.frame img{transition:scale .6s}
-.polaroid:hover img{scale:1.06}
+.polaroid{display:block;width:100%;padding:12px 12px 16px;background:var(--ivory);color:#3b2a2e;box-shadow:0 14px 34px #0008}
+.frame{display:block;overflow:hidden;margin-bottom:.6rem;aspect-ratio:4/5}
+.frame>*{width:100%;height:100%}
 dialog{margin:auto;width:min(94vw,620px);background:transparent;color:var(--ivory);text-align:center}
 dialog::backdrop{background:#080a12e6;backdrop-filter:blur(10px)}
 dialog img{width:100%;max-height:68svh;margin:.5rem auto;object-fit:contain}
@@ -164,3 +160,48 @@ nav button.on{background:var(--gold);color:var(--black)}
 @keyframes meteor{from{transform:translate(0,0);opacity:0}10%,80%{opacity:1}to{transform:translate(-60vw,42vw);opacity:0}}
 @keyframes ripple{to{scale:24;opacity:0}}
 @media(prefers-reduced-motion:reduce){.curtain{display:none}}
+/* ধাপ ৪: স্মৃতি */
+#memories{overflow-x:clip}
+.gallery img{pointer-events:none;user-select:none;-webkit-user-drag:none}
+.gallery .script{display:block}
+.stack{display:grid;width:min(72vw,320px);margin:0 auto 3rem;isolation:isolate}
+.stack>div{grid-area:1/1}
+.stack>div:not(.top){pointer-events:none}
+.stack .drag{perspective:1200px}
+.flip{position:relative;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.flip.on{transform:rotateY(180deg)}
+.flip>*{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip>.back{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;overflow:auto;transform:rotateY(180deg);visibility:hidden;transition:visibility 0s .3s;text-align:center}
+.flip.on>.back{visibility:visible}
+.day{color:#74324a;font-weight:600}
+.back .btn{color:#74324a;border-color:#74324a}
+.back .btn:hover{color:var(--ivory);background:#74324a}
+.board{position:relative;height:720px;isolation:isolate}
+.board>div{position:absolute;width:min(260px,29%)}
+.board .drag{cursor:grab}
+.reel{display:flex;align-items:center;gap:.5rem;padding-inline:1.1rem}
+.lightbox{overflow:visible}
+.zoom{width:min(100%,44svh);aspect-ratio:4/5;margin:.5rem auto}
+.zoom>*{width:100%;height:100%}
+dialog .zoom img{margin:0;max-height:none;height:100%}
+.cinema{width:100%;height:100%;max-width:100%;max-height:100%;margin:0;padding:0;border:0;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,var(--plum),#05060b 75%)}
+.cinema[open]{display:grid;place-items:center}
+.cinema figure{grid-area:1/1;width:min(92vw,720px);margin:0;cursor:pointer}
+.cinema figcaption{display:grid;gap:.3rem;margin-top:1.5rem}
+.cinema img{height:62svh}
+.kb{animation:kb 6.2s ease-out both}
+.kb1{animation-name:kb1}.kb2{animation-name:kb2}
+@keyframes kb{to{scale:1.12;translate:-2% -1%}}
+@keyframes kb1{from{scale:1.12;translate:2% 0}}
+@keyframes kb2{from{scale:1.03;translate:0 2%}to{scale:1.13;translate:0 -1%}}
+/* ধাপ ৪: চিঠি */
+.shards{position:absolute;z-index:6;left:50%;top:60%;pointer-events:none}
+.shards i{position:absolute;width:22px;height:19px;margin:-10px -11px;background:radial-gradient(circle at 35% 30%,#cf8f9f,#74324a);clip-path:polygon(0 20%,70% 0,100% 65%,35% 100%);opacity:0}
+.cracked>.shards i{animation:shard 1.2s cubic-bezier(.16,1,.3,1) both}
+.cracked>.seal{transition:scale .2s,opacity .12s .05s}
+@keyframes shard{from,55%{opacity:1}to{opacity:0;translate:var(--x) var(--y);rotate:var(--r)}}
+.letter .w{animation:ink .9s ease-out backwards}
+@keyframes ink{from{opacity:0;color:transparent;text-shadow:0 0 12px #74324a}40%{opacity:1}}
+.wave{display:flex;align-items:center;justify-content:center;gap:3px;height:34px;margin-bottom:1rem}
+.wave i{width:3px;border-radius:2px;background:#d6b77944}
+.wave i.on{background:var(--gold)}
